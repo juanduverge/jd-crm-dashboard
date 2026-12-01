@@ -62,8 +62,20 @@ medias. Los guiones viven dentro de `verificar.py` y se suben en cada
 ## Avisos
 
 `vigilante.py` mira la sesión de WhatsApp, los contenedores, la batería del
-portátil, el disco y Supabase. Cuando algo se rompe manda un WhatsApp a los
-números de `AVISAR_A`, una sola vez por problema, y otro cuando se arregla.
+portátil, el disco y Supabase. Cuando algo se rompe avisa una sola vez por
+problema, y otra cuando se arregla.
+
+Por dónde avisa: si en el `.env` están `TELEGRAM_TOKEN` y `TELEGRAM_CHAT_ID`,
+por un bot de Telegram, y el WhatsApp del servidor no envía nada. Si no, por
+WhatsApp a los números de `AVISAR_A`. Telegram es lo preferido: avisar por
+WhatsApp de que se cayó WhatsApp no llega nunca, y enviar es lo que más
+expone la cuenta a un cierre.
+
+Montar Telegram: crear el bot con @BotFather, poner su token en
+`TELEGRAM_TOKEN`, que el destinatario le dé a Iniciar en el bot, y sacar su
+chat con `docker exec jd-wa-vigilante python vigilante.py telegram-chat`.
+Recrear `verificador`, `vigilante` y `cargador` y probar con
+`docker exec jd-wa-vigilante python -u vigilante.py prueba`.
 
 **Es la única parte del sistema que envía mensajes, y nunca a un lead.**
 

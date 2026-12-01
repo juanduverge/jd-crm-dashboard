@@ -307,12 +307,8 @@ def forzar_sync():
 
 # --- Avisar a una persona --------------------------------------
 # ESTO SÍ ENVÍA UN MENSAJE, y es la única parte del programa que lo hace.
-# No va nunca a un lead: sólo a los números de AVISAR_A, que son los del
-# equipo. Sirve para enterarse de que algo se rompió sin tener que mirar.
-#
-# Enviar de vez en cuando a un contacto conocido, además, le sienta bien a la
-# cuenta: una cuenta que sólo sincroniza agenda y jamás habla con nadie es
-# justo el patrón que llama la atención.
+# No va nunca a un lead: sólo al equipo (Telegram o AVISAR_A). Sirve para
+# enterarse de que algo se rompió sin tener que mirar.
 AVISAR_A = [n.strip() for n in os.environ.get("AVISAR_A", "").split(",") if n.strip()]
 
 def _buscar_boton(patron_id, intentos=6):
@@ -338,13 +334,49 @@ def _buscar_boton(patron_id, intentos=6):
     return None
 
 
+# Con TELEGRAM_TOKEN y TELEGRAM_CHAT_ID puestos, los avisos van por un bot de
+# Telegram y el WhatsApp del servidor deja de enviar nada. Dos motivos:
+#   - Uno de los avisos es «se cayó la sesión de WhatsApp». Mandarlo por
+#     WhatsApp era pedirle al enfermo que llame al médico: del 14 al 24 de
+#     noviembre de 2026 la cuenta estuvo suspendida y no llegó ningún aviso.
+#   - Enviar tocando la pantalla es lo más automático que hace la cuenta, y
+#     lo que más riesgo tiene de que la cierren. Sin eso sólo sincroniza agenda.
+# Un bot de Telegram no necesita número, sesión ni Android: es una llamada HTTP.
+TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = [c.strip() for c in os.environ.get("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+
+
+def avisar_telegram(texto):
+    enviados = 0
+    for chat in TELEGRAM_CHAT_ID:
+        try:
+            r = requests.post(
+                f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
+                json={"chat_id": chat, "text": texto},
+                timeout=20,
+            )
+            if r.ok:
+                enviados += 1
+            else:
+                # Sin el token en el mensaje: este print acaba en los logs.
+                print(f"aviso a Telegram {chat} falló: HTTP {r.status_code} {r.text[:200]}",
+                      flush=True)
+        except Exception as e:
+            print(f"aviso a Telegram {chat} falló: {type(e).__name__}", flush=True)
+    return enviados
+
+
 def avisar(texto):
     """
-    Manda un WhatsApp a cada número de AVISAR_A. Devuelve a cuántos llegó.
+    Manda el aviso por Telegram si está configurado; si no, un WhatsApp a cada
+    número de AVISAR_A. Devuelve a cuántos llegó.
 
     Si falla no levanta excepción: un aviso que no sale no puede, además,
     tumbar la tarea que intentaba avisar de otra cosa.
     """
+    if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+        return avisar_telegram(texto)
+
     enviados = 0
     for numero in AVISAR_A:
         try:

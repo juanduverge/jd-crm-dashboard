@@ -236,6 +236,23 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "prueba":
         n = v.avisar("Hola Juan. Prueba del vigilante: si lees esto, los avisos del servidor funcionan.")
         print(f"avisos enviados: {n}")
+    elif len(sys.argv) > 1 and sys.argv[1] == "telegram-chat":
+        # Para montar Telegram: quien vaya a recibir los avisos le escribe
+        # al bot, y esto saca su chat_id para ponerlo en TELEGRAM_CHAT_ID.
+        if not v.TELEGRAM_TOKEN:
+            sys.exit("Falta TELEGRAM_TOKEN en el .env")
+        r = v.requests.get(
+            f"https://api.telegram.org/bot{v.TELEGRAM_TOKEN}/getUpdates", timeout=20)
+        chats = {}
+        for u in r.json().get("result", []):
+            m = u.get("message") or u.get("edited_message") or {}
+            c = m.get("chat") or {}
+            if c.get("id"):
+                chats[c["id"]] = c.get("first_name") or c.get("title") or ""
+        if not chats:
+            print("Nadie le ha escrito al bot todavía: ábrelo en Telegram y dale a Iniciar.")
+        for cid, nombre in chats.items():
+            print(f"{cid}\t{nombre}")
     else:
         pendientes = ronda()
         print("problemas abiertos:", list(pendientes) or "ninguno")

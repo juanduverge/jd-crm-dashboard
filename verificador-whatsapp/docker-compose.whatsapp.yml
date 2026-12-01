@@ -76,10 +76,14 @@ services:
       # LOTE_MAX (20), pida lo que pida n8n: con 60 la pasada superaba los
       # 45 min y se perdía entera (18-sep-2026).
       LOTE: ${LOTE:-20}
+      # Número nuevo desde el 24-nov-2026: 10 las dos primeras semanas.
+      LOTE_MAX: ${LOTE_MAX:-20}
       # A quién avisar cuando algo se rompe. Varios números van con comas.
       # Es la ÚNICA razón por la que este sistema envía mensajes, y nunca
       # van a un lead.
       AVISAR_A: ${AVISAR_A:-}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       # Si se define, el vigilante hace ping aquí cada ronda. Es lo único
       # que detecta un apagón o una caída de internet: cuando el ping deja
       # de llegar, el servicio externo avisa. Desde dentro es imposible.
@@ -114,6 +118,8 @@ services:
       SUPABASE_URL: ${SUPABASE_URL}
       SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY}
       AVISAR_A: ${AVISAR_A:-}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       LATIDO_URL: ${LATIDO_URL:-}
       BATERIA_MINIMA: ${BATERIA_MINIMA:-60}
       # Rondas seguidas en fallo antes de avisar. Con rondas de 5 minutos,
@@ -148,6 +154,8 @@ services:
     environment:
       ADB_HOST: android:5555
       AVISAR_A: ${AVISAR_A:-}
+      TELEGRAM_TOKEN: ${TELEGRAM_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
       INTERVALO_CARGADOR: ${INTERVALO_CARGADOR:-10}
       ALSA_DEVICE: ${ALSA_DEVICE:-default}
     devices:
