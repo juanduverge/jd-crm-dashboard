@@ -15,6 +15,7 @@ import {
 import type { EtapaProyecto, Proyecto } from '@/types'
 import { useActualizarProyecto, useEliminarProyecto, useProyecto } from './useProyectos'
 import { ContactoCliente } from './ContactoCliente'
+import { PropuestasLead } from '@/features/propuestas/PropuestasLead'
 import { SeccionAlcance, SeccionCobros, SeccionEnlaces, SeccionNotas, SeccionRecopilacion, SeccionResumen } from './secciones'
 
 const PESTANAS = ['Resumen', 'Alcance', 'Cobros', 'Recopilación', 'Enlaces', 'Notas'] as const
@@ -181,6 +182,14 @@ export function ProyectoPage() {
 
       {/* Sin esto había que volver a la ficha del lead a buscar el correo o la web */}
       {servidor.leadId && <ContactoCliente leadId={servidor.leadId} />}
+
+      {/* Lo que se le mandó antes de cerrar: precio y alcance pactados */}
+      {servidor.leadId && (
+        <div className="card mb-5 p-4">
+          <p className="t-eyebrow mb-2">Propuestas enviadas</p>
+          <PropuestasLead leadId={servidor.leadId} moneda={servidor.moneda} />
+        </div>
+      )}
 
       {/* Fases */}
       <div className="card mb-4 p-2">

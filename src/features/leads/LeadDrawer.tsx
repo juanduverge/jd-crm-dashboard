@@ -13,6 +13,7 @@ import { AccionesLead } from './acciones/AccionesLead'
 import { HistorialLead } from './acciones/HistorialLead'
 import { OpportunityEditor } from '@/features/pipeline/OpportunityForm'
 import { LeadProyectoTab } from '@/features/proyectos/LeadProyectoTab'
+import { PropuestasLead } from '@/features/propuestas/PropuestasLead'
 import toast from 'react-hot-toast'
 import type { Lead, Contact, ContactType, Note, Channel } from '@/types'
 
@@ -437,6 +438,7 @@ export function LeadDrawer({
             {lead.estado === 'ganado' && (
               <Bloque titulo="Proyecto"><LeadProyectoTab leadId={lead.id} /></Bloque>
             )}
+            <Bloque titulo="Propuestas enviadas"><PropuestasLead leadId={lead.id} /></Bloque>
             <Bloque titulo="Oportunidad">
               <OpportunityEditor
                 key={lead.id}
