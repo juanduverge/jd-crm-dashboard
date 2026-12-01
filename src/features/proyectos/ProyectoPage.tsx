@@ -15,6 +15,7 @@ import {
 import type { EtapaProyecto, Proyecto } from '@/types'
 import { useActualizarProyecto, useEliminarProyecto, useProyecto } from './useProyectos'
 import { ContactoCliente } from './ContactoCliente'
+import { CopiarFichaBoton } from './CopiarFichaBoton'
 import { PropuestasLead } from '@/features/propuestas/PropuestasLead'
 import { SeccionAlcance, SeccionCobros, SeccionEnlaces, SeccionNotas, SeccionRecopilacion, SeccionResumen } from './secciones'
 
@@ -147,6 +148,8 @@ export function ProyectoPage() {
           <ArrowLeft className="h-4 w-4" /> Proyectos
         </Link>
         <div className="flex items-center gap-1.5">
+          {/* Lo que se ve, con lo no guardado incluido: es lo que se va a construir */}
+          <CopiarFichaBoton proyecto={p} />
           <Button
             size="sm"
             variant="outline"

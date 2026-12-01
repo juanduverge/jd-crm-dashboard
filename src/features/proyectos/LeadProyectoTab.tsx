@@ -6,6 +6,7 @@ import { today } from '@/lib/followUps'
 import { cn, formatCurrency } from '@/lib/utils'
 import { ETAPA_PROYECTO_META, TIPO_PROYECTO_LABEL, progresoRecopilacion, resumenCobros, textoEntrega } from '@/lib/proyectos'
 import { useCrearProyectoDesdeLead, useProyectoDeLead } from './useProyectos'
+import { CopiarFichaBoton } from './CopiarFichaBoton'
 
 /**
  * Pestaña «Proyecto» de la ficha de un lead ganado: el resumen de cómo va la
@@ -93,9 +94,12 @@ export function LeadProyectoTab({ leadId }: { leadId: string }) {
         </div>
       </div>
 
-      <Link to={`/proyectos/${p.id}`} className="btn btn-primary h-11 w-full gap-2 text-sm sm:h-9">
-        Abrir proyecto <ArrowRight className="h-4 w-4" />
-      </Link>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <CopiarFichaBoton proyecto={p} etiqueta="Copiar ficha del proyecto" className="h-11 w-full sm:h-9" />
+        <Link to={`/proyectos/${p.id}`} className="btn btn-primary h-11 w-full gap-2 text-sm sm:h-9">
+          Abrir proyecto <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
     </div>
   )
 }
