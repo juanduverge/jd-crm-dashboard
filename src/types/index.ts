@@ -789,6 +789,9 @@ export interface Proyecto {
   referencias: ReferenciaProyecto[]
   notas?: string
   responsable?: string
+  /** Respuestas del formulario del cliente (Markdown), guardadas al cerrar la recopilación (0081). */
+  formularioResumen?: string
+  formularioCerradoEn?: string
   creadoEn: string
   actualizadoEn: string
   pagos: ProyectoPago[]

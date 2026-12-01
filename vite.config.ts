@@ -44,6 +44,13 @@ export default defineConfig(({ mode }) => {
         rewrite: (p) => p.replace(/^\/n8n-api/, '/api/v1'),
         headers: cabecerasDev,
       },
+      // Formularios de clientes: recolector del servidor de casa (igual que nginx en producción)
+      '/formularios-api': {
+        target: env.FORMULARIOS_URL || 'http://192.168.18.26:5690',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/formularios-api/, '/formularios'),
+        headers: { 'X-Token': env.FORMULARIOS_TOKEN || '' },
+      },
       // Proxy de los webhooks del "CRM API" (lectura/escritura de Sheets vía n8n)
       '/n8n-hook': {
         target: destinoN8n,

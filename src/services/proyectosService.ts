@@ -48,6 +48,8 @@ interface ProyectoRow {
   referencias: Proyecto['referencias'] | null
   notas: string | null
   responsable: string | null
+  formulario_resumen?: string | null
+  formulario_cerrado_en?: string | null
   created_at: string
   updated_at: string
   proyecto_pagos?: PagoRow[]
@@ -97,6 +99,8 @@ function rowToProyecto(r: ProyectoRow): Proyecto {
     referencias: r.referencias ?? [],
     notas: r.notas ?? undefined,
     responsable: r.responsable ?? undefined,
+    formularioResumen: r.formulario_resumen ?? undefined,
+    formularioCerradoEn: r.formulario_cerrado_en ?? undefined,
     creadoEn: r.created_at,
     actualizadoEn: r.updated_at,
     pagos: (r.proyecto_pagos ?? []).map(rowToPago).sort((a, b) => a.orden - b.orden),
@@ -112,6 +116,7 @@ const COLUMNAS: Partial<Record<keyof Proyecto, string>> = {
   fechaEntregaPrevista: 'fecha_entrega_prevista', fechaEntregado: 'fecha_entregado',
   checklist: 'checklist', accesos: 'accesos', enlaces: 'enlaces', referencias: 'referencias',
   notas: 'notas', responsable: 'responsable',
+  formularioResumen: 'formulario_resumen', formularioCerradoEn: 'formulario_cerrado_en',
 }
 
 function patchToRow(patch: Partial<Proyecto>): Record<string, unknown> {

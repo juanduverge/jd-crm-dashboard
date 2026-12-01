@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { proyectosService } from '@/services/proyectosService'
 import type { Proyecto, ProyectoPago } from '@/types'
+import { avisarEntrega } from './useFormulario'
 
 /**
  * Hooks del módulo Proyectos. Viven junto al módulo y no en `hooks/useData`
@@ -65,6 +66,10 @@ export function useActualizarProyecto() {
     onError: (_e, _v, ctx) => {
       if (ctx?.antes) qc.setQueryData(CLAVE, ctx.antes)
       if (ctx?.uno) qc.setQueryData(ctx.claveUno, ctx.uno)
+    },
+    onSuccess: (_r, { id, patch }) => {
+      // Al pasar a «Entregado» (o salir de ahí, p. ej. desde el tablero) el recolector empieza a contar los días para archivar
+      if (patch.etapa) avisarEntrega(id, patch.etapa === 'entregado' ? new Date().toLocaleDateString('en-CA', { timeZone: 'America/Santo_Domingo' }) : null)
     },
     onSettled: () => qc.invalidateQueries({ queryKey: CLAVE }),
   })

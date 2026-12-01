@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import {
@@ -17,9 +17,11 @@ import { useActualizarProyecto, useEliminarProyecto, useProyecto } from './usePr
 import { ContactoCliente } from './ContactoCliente'
 import { CopiarFichaBoton } from './CopiarFichaBoton'
 import { PropuestasLead } from '@/features/propuestas/PropuestasLead'
+import { SeccionFormulario } from './SeccionFormulario'
+import { useSincronizarFormulario } from './useFormulario'
 import { SeccionAlcance, SeccionCobros, SeccionEnlaces, SeccionNotas, SeccionRecopilacion, SeccionResumen } from './secciones'
 
-const PESTANAS = ['Resumen', 'Alcance', 'Cobros', 'Recopilación', 'Enlaces', 'Notas'] as const
+const PESTANAS = ['Resumen', 'Alcance', 'Cobros', 'Recopilación', 'Formulario', 'Enlaces', 'Notas'] as const
 type Pestana = (typeof PESTANAS)[number]
 
 /** Campos que se editan en borrador y se guardan con la barra de abajo. */
@@ -82,6 +84,14 @@ export function ProyectoPage() {
 
   const hayCambios = Object.keys(cambios).length > 0
   const hoy = today()
+
+  // Formulario del cliente: marca «Recibido» lo que ya mandó y avisa la fecha de entrega al servidor
+  const { mutate: actualizarSinAviso } = actualizar
+  const guardarSilencioso = useCallback(
+    (patch: Partial<Proyecto>) => { if (servidor) actualizarSinAviso({ id: servidor.id, patch }) },
+    [servidor, actualizarSinAviso],
+  )
+  useSincronizarFormulario(servidor, guardarSilencioso)
 
   // Salir con cambios sin guardar avisa, igual que cualquier editor.
   useEffect(() => {
@@ -286,6 +296,7 @@ export function ProyectoPage() {
           {pestana === 'Alcance' && <SeccionAlcance p={p} set={set} />}
           {pestana === 'Cobros' && <SeccionCobros proyecto={servidor} precio={p.precio} moneda={p.moneda} set={set} />}
           {pestana === 'Recopilación' && <SeccionRecopilacion p={p} set={set} />}
+          {pestana === 'Formulario' && <SeccionFormulario p={servidor} guardar={guardarYa} />}
           {pestana === 'Enlaces' && <SeccionEnlaces p={p} set={set} />}
           {pestana === 'Notas' && <SeccionNotas p={p} set={set} />}
         </div>
