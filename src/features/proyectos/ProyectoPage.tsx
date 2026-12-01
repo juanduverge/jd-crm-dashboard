@@ -14,6 +14,7 @@ import {
 } from '@/lib/proyectos'
 import type { EtapaProyecto, Proyecto } from '@/types'
 import { useActualizarProyecto, useEliminarProyecto, useProyecto } from './useProyectos'
+import { ContactoCliente } from './ContactoCliente'
 import { SeccionAlcance, SeccionCobros, SeccionEnlaces, SeccionNotas, SeccionRecopilacion, SeccionResumen } from './secciones'
 
 const PESTANAS = ['Resumen', 'Alcance', 'Cobros', 'Recopilación', 'Enlaces', 'Notas'] as const
@@ -177,6 +178,9 @@ export function ProyectoPage() {
           )}
         </div>
       </div>
+
+      {/* Sin esto había que volver a la ficha del lead a buscar el correo o la web */}
+      {servidor.leadId && <ContactoCliente leadId={servidor.leadId} />}
 
       {/* Fases */}
       <div className="card mb-4 p-2">
